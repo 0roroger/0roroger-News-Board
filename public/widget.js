@@ -75,6 +75,12 @@
   }
 
   function show(s, n, total) {
+    var sec = +s.seconds > 0 ? +s.seconds : cfg.slideSeconds;
+    bar.classList.toggle('hidden', !cfg.showProgress || total < 2);   // หน้าเดียว = ค้างไว้ ไม่ต้องมีแถบเวลา
+    if (total === 1 && curPic && curPic.getAttribute('src') === s.image) {   // หน้าเดิมหน้าเดียว ไม่ต้องเปลี่ยนรูปซ้ำ
+      setIcon(s.icon || cfg.defaultIcon); setTag(s, n, total);
+      return sec;
+    }
     var pic = document.createElement('img');
     pic.className = 'pic' + (s.fit === 'contain' ? ' contain' : '');
     pic.alt = '';
@@ -90,8 +96,7 @@
     curPic = pic;
     setIcon(s.icon || cfg.defaultIcon);
     setTag(s, n, total);
-    var sec = +s.seconds > 0 ? +s.seconds : cfg.slideSeconds;
-    runBar(sec);
+    if (total > 1) runBar(sec);
     if (!started) {
       started = true;
       panel.classList.add('show'); icon.classList.add('show'); tag.classList.add('show');

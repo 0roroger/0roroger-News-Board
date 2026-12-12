@@ -2,7 +2,7 @@
    ตั้งค่า Widget ป้ายข่าวสาร 0roroger  (ไฟล์เดียวที่ต้องแก้)
 
    เพิ่มข่าวใหม่ 3 ขั้น:
-   1) อัปโหลดรูปข่าวไว้ในโฟลเดอร์  public/slides/   (ขนาดแนะนำ 1180 x 252 px)
+   1) อัปโหลดรูปข่าวไว้ในโฟลเดอร์  public/slides/   (ขนาดแนะนำ 1180 x 230 px)
       อัปโหลดโลโก้ (ถ้ามี) ไว้ใน       public/icons/    (สี่เหลี่ยมจัตุรัส เช่น 256 x 256)
       บนหน้า GitHub: เข้าโฟลเดอร์ -> Add file -> Upload files -> Commit
    2) เพิ่มบล็อก { ... } ในรายการ slides ด้านล่าง ใส่ชื่อไฟล์ให้ตรง
@@ -44,13 +44,9 @@ window.NEWS_CONFIG = {
   // ---------------------------------------------------------------
   slides: [
     {
-      image: "slides/example-ship.jpg",
-      focus: "50% 35%"
-    },
-    {
-      image: "slides/example-discord.png",
-      icon: "icons/discord.png",
-      tag: "Discord"
+      image: "slides/keycap-mk1.jpg",
+      icon: "icons/keycap-mk1.png",
+      tag: "Keycap"
     },
 
     // ตัวอย่างข่าว Sponsor (ลบ // หน้าบรรทัดออก แล้วใส่ชื่อไฟล์จริง)
