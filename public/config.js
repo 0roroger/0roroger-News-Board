@@ -46,7 +46,14 @@ window.NEWS_CONFIG = {
     {
       image: "slides/keycap-mk1.jpg",
       icon: "icons/keycap-mk1.png",
-      tag: "Keycap"
+      tag: "Keycap",
+      seconds: 240          // 4 นาที
+    },
+    {
+      image: "slides/sponsor-contact.jpg",
+      icon: "icons/sponsor-contact.png",
+      tag: "Sponsor",
+      seconds: 60           // 1 นาที
     },
 
     // ตัวอย่างข่าว Sponsor (ลบ // หน้าบรรทัดออก แล้วใส่ชื่อไฟล์จริง)
