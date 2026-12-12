@@ -1,0 +1,58 @@
+/* 0roroger | News Board — สไตล์เดียวกับ Banner Follow (พื้นดำ ขอบดำ เงาแดง ป้ายเหลือง) */
+html, body { margin: 0; padding: 0; background: transparent; overflow: hidden; }
+* { box-sizing: border-box; }
+body { font-family: 'Kanit', sans-serif; }
+.stage { position: relative; width: 660px; height: 190px; }
+
+/* ป้ายหลัก 596 x 132  (บนฉากอยู่ที่ x 30-626, y 26-158) */
+.panel {
+  position: absolute; left: 20px; top: 22px; width: 596px; height: 132px; padding: 7px;
+  background: #1B1616; border: 3px solid #0A0A0A; border-radius: 18px; box-shadow: 4px 6px 0 #D10000;
+  opacity: 0; transform-origin: 50% 0%;
+}
+.panel.show { animation: panelIn .7s cubic-bezier(.2,.9,.3,1.25) both; }
+@keyframes panelIn { 0% { opacity: 0; transform: translateY(-14px) scale(.94); } 100% { opacity: 1; transform: none; } }
+
+.screen { position: relative; width: 100%; height: 100%; border-radius: 12px; overflow: hidden; background: #0E0A0A; box-shadow: 0 0 0 2px #0A0A0A; }
+.screen::after { content: ""; position: absolute; inset: 0; border-radius: 12px; box-shadow: inset 0 0 0 2px rgba(0,0,0,.55); pointer-events: none; z-index: 6; }
+.vignette { position: absolute; inset: 0; z-index: 5; pointer-events: none;
+  background: linear-gradient(to bottom, rgba(0,0,0,.35), rgba(0,0,0,0) 22%, rgba(0,0,0,0) 78%, rgba(0,0,0,.35)); }
+
+.pic { position: absolute; inset: 0; width: 100%; height: 100%; display: block; object-fit: cover; will-change: transform; }
+.pic.contain { object-fit: contain; background: #0E0A0A; }
+.pic.in  { animation: picIn .75s cubic-bezier(.65,0,.25,1) both; }
+.pic.out { animation: picOut .75s cubic-bezier(.65,0,.25,1) both; }
+@keyframes picIn  { from { transform: translateX(104%); } to { transform: translateX(0); } }
+@keyframes picOut { from { transform: translateX(0); filter: brightness(1); } to { transform: translateX(-30%); filter: brightness(.35); } }
+
+/* แถบเวลาเส้นบาง อยู่ในขอบล่าง ไม่ทับรูป */
+.bar { position: absolute; left: 7px; right: 7px; bottom: 1px; height: 3px; border-radius: 2px; background: rgba(255,255,255,.12); overflow: hidden; }
+.bar i { display: block; height: 100%; width: 0; border-radius: 2px; background: #FFB700; }
+.bar.hidden { display: none; }
+
+/* โลโก้วงกลมเด้งออกนอกกรอบ มุมซ้ายล่าง */
+.icon {
+  position: absolute; left: 10px; top: 94px; width: 72px; height: 72px; border-radius: 50%;
+  border: 4px solid #0A0A0A; box-shadow: 0 0 0 3px #fff, 4px 6px 0 #D10000; background: #fff; overflow: hidden;
+  opacity: 0; z-index: 10;
+}
+.icon img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.icon.show { animation: iconIn .6s .25s cubic-bezier(.2,.9,.3,1.4) both; }
+.icon.flipOut { animation: flipOut .22s ease-in both; }
+.icon.flipIn  { animation: flipIn .38s cubic-bezier(.2,.9,.3,1.4) both; }
+@keyframes iconIn  { 0% { opacity: 0; transform: scale(.3) rotate(-25deg); } 100% { opacity: 1; transform: none; } }
+@keyframes flipOut { from { opacity: 1; transform: rotateY(0); } to { opacity: 1; transform: rotateY(90deg) scale(.9); } }
+@keyframes flipIn  { from { opacity: 1; transform: rotateY(-90deg) scale(.9); } to { opacity: 1; transform: rotateY(0) scale(1); } }
+
+/* ป้ายเหลืองมุมขวาบน */
+.tag {
+  position: absolute; right: 48px; top: 12px; z-index: 10; white-space: nowrap;
+  background: #FFB700; border: 3px solid #0A0A0A; border-radius: 999px; padding: 1px 14px 2px;
+  box-shadow: 3px 4px 0 #0A0A0A; font-weight: 800; font-size: 18px; line-height: 1.35; color: #0A0A0A;
+  transform: rotate(3deg); opacity: 0;
+}
+.tag.empty { display: none; }
+.tag.show { animation: tagIn .5s .35s cubic-bezier(.2,.9,.3,1.5) both; }
+.tag.pop  { animation: tagPop .45s cubic-bezier(.2,.9,.3,1.6) both; }
+@keyframes tagIn  { 0% { opacity: 0; transform: rotate(3deg) translateY(-10px) scale(.6); } 100% { opacity: 1; transform: rotate(3deg); } }
+@keyframes tagPop { 0% { opacity: 1; transform: rotate(3deg) scale(1); } 40% { opacity: 1; transform: rotate(-2deg) scale(1.18); } 100% { opacity: 1; transform: rotate(3deg) scale(1); } }

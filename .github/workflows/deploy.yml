@@ -1,0 +1,61 @@
+# นำ Widget ขึ้น Cloudflare อัตโนมัติทุกครั้งที่มีการแก้ไฟล์ใน main (รวมถึงแก้ config.js / อัปโหลดรูปบนหน้า GitHub)
+name: Deploy to Cloudflare
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+concurrency:
+  group: deploy
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+      CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+      WRANGLER: npx --yes wrangler@4
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+
+      - name: Check secrets
+        run: |
+          test -n "$CLOUDFLARE_API_TOKEN" || { echo "::error::ยังไม่ได้ใส่ CLOUDFLARE_API_TOKEN ใน GitHub Secrets ของ repo นี้"; exit 1; }
+          test -n "$CLOUDFLARE_ACCOUNT_ID" || { echo "::error::ยังไม่ได้ใส่ CLOUDFLARE_ACCOUNT_ID ใน GitHub Secrets ของ repo นี้"; exit 1; }
+
+      - name: Check config.js และไฟล์รูป (กันพิมพ์ผิดจน Widget พัง)
+        run: |
+          node -e "
+            const fs=require('fs'); global.window={}; require('./public/config.js');
+            const c=window.NEWS_CONFIG;
+            if(!c||!Array.isArray(c.slides)){console.error('::error::config.js: ไม่พบ slides'); process.exit(1)}
+            const on=c.slides.filter(s=>s&&s.enabled!==false);
+            let bad=0;
+            const chk=(f,what)=>{ if(f && !fs.existsSync('public/'+f)){ console.error('::error::ไม่พบไฟล์ '+what+': public/'+f+' (ชื่อไฟล์ต้องตรงทุกตัวอักษร รวมตัวพิมพ์เล็ก-ใหญ่)'); bad++; } };
+            on.forEach((s,i)=>{ if(!s.image){console.error('::error::สไลด์ที่ '+(i+1)+' ไม่มี image'); bad++;} chk(s.image,'รูปข่าว'); chk(s.icon,'โลโก้'); });
+            chk(c.defaultIcon||'assets/logo.png','โลโก้เริ่มต้น');
+            if(bad) process.exit(1);
+            console.log('config OK:', on.length, 'slides,', c.slideSeconds||10, 's/slide');
+          "
+
+      - name: Deploy worker
+        run: |
+          set -o pipefail
+          $WRANGLER deploy | tee /tmp/deploy.log
+          URL=$(grep -o 'https://[^ ]*workers\.dev' /tmp/deploy.log | head -1)
+          echo "SITE_URL=$URL" >> "$GITHUB_ENV"
+
+      - name: Smoke test live site
+        run: |
+          set -e
+          sleep 5
+          test "$(curl -s -o /dev/null -w '%{http_code}' -L "$SITE_URL/")" = 200
+          test "$(curl -s -o /dev/null -w '%{http_code}' "$SITE_URL/config.js")" = 200
+          echo "Browser Source (660 x 190, วางที่ X 10 Y 4): $SITE_URL/"
