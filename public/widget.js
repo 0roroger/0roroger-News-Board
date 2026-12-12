@@ -4,7 +4,7 @@
   'use strict';
   var $ = function (id) { return document.getElementById(id); };
   var panel = $('panel'), screen = $('screen'), bar = $('bar'), fill = $('barFill');
-  var icon = $('icon'), iconImg = $('iconImg'), tag = $('tag');
+  var icon = $('icon'), tag = $('tag'), curIc = null;
 
   var cfg, slides = [], idx = -1, timer = null, curPic = null, curIcon = '', started = false;
   var cache = {};
@@ -54,15 +54,19 @@
     }
   }
 
+  // โลโก้เลื่อนขึ้น (Slide Up) พร้อมกับรูปข่าว
   function setIcon(src) {
     if (src === curIcon) return;
     curIcon = src;
-    if (!started) { iconImg.src = src; return; }
-    icon.classList.remove('show', 'flipIn'); icon.classList.add('flipOut');
-    setTimeout(function () {
-      iconImg.src = src;
-      icon.classList.remove('flipOut'); void icon.offsetWidth; icon.classList.add('flipIn');
-    }, 220);
+    var ic = document.createElement('img');
+    ic.className = 'ic'; ic.alt = ''; ic.src = src;
+    icon.appendChild(ic);
+    if (curIc && started) {
+      var old = curIc;
+      old.classList.add('out'); ic.classList.add('in');
+      setTimeout(function () { if (old.parentNode) old.parentNode.removeChild(old); }, 800);
+    } else if (curIc && curIc.parentNode) { curIc.parentNode.removeChild(curIc); }
+    curIc = ic;
   }
 
   function runBar(sec) {
