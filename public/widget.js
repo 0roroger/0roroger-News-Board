@@ -120,6 +120,7 @@
 
   function next(tries) {
     clearTimeout(timer);
+    if (ov) return;
     tries = tries || 0;
     if (!slides.length) { timer = setTimeout(function () { refreshConfig().then(function () { next(); }); }, 15000); return; }
     var nextIdx = (idx + 1) % slides.length;
@@ -129,6 +130,7 @@
       nextIdx = (idx + 1) % slides.length;
       var s = slides[nextIdx];
       withTimeout(load(s.image), 4000).then(function (ok) {
+        if (ov) return;
         idx = nextIdx;
         if (!ok) { if (tries < slides.length) return next(tries + 1); timer = setTimeout(next, 5000); return; }
         var sec = show(s, idx + 1, slides.length);
@@ -138,6 +140,53 @@
     if (wrap) refreshConfig().then(go); else go();
   }
 
+  // ---------------------------------------------------------------------------
+  // คำสั่งจาก Stream Deck (ผ่าน OBS) — เพิ่มอย่างเดียว · ถ้าไม่มีคำสั่ง ป้ายวนแบบเดิมทุกอย่าง
+  // event "0roroger-news" detail = { epoch: เวลาเริ่มรอบ (ms) | null, hold: ค้างสไลด์ที่ | null, off: ซ่อนป้าย, reset: กลับแบบเดิม }
+  // มีคำสั่งแล้ว ป้ายจะเดินตามนาฬิกาจาก epoch (Stream Deck คำนวณตรงกัน จึงรู้ว่าตอนนี้ขึ้นอันไหน เหลือกี่วิ)
+  var ov = null, stage = panel.parentNode, gone = false;
+  function secOf(s) { return +s.seconds > 0 ? +s.seconds : cfg.slideSeconds; }
+  function setGone(v) {
+    if (v === gone) return;
+    gone = v;
+    stage.classList.toggle('gone', v);
+    if (!v && started) {   // กลับมา: เล่นท่าเข้าใหม่
+      [panel, icon, tag].forEach(function (el) { el.classList.remove('show', 'pop'); void el.offsetWidth; el.classList.add('show'); });
+    }
+  }
+  function clockStep(first) {
+    clearTimeout(timer);
+    if (!ov) return;
+    if (!slides.length) { timer = setTimeout(function () { refreshConfig().then(function () { clockStep(); }); }, 15000); return; }
+    if (ov.off) { setGone(true); return; }
+    var i, remain;
+    if (ov.hold != null) { i = ((ov.hold % slides.length) + slides.length) % slides.length; remain = null; }
+    else {
+      var total = 0; slides.forEach(function (s) { total += secOf(s) * 1000; });
+      var pos = ((Date.now() - ov.epoch) % total + total) % total;
+      for (i = 0; i < slides.length; i++) { var d = secOf(slides[i]) * 1000; if (pos < d) { remain = d - pos; break; } pos -= d; }
+      if (i >= slides.length) { i = 0; remain = secOf(slides[0]) * 1000; }
+    }
+    var s = slides[i];
+    var go = function () {
+      withTimeout(load(s.image), 4000).then(function () {
+        if (!ov) return;
+        setGone(false);
+        if (first || i !== idx) { idx = i; show(s, i + 1, slides.length); }
+        if (remain == null) { bar.classList.add('hidden'); return; }   // ค้างไว้ = ไม่มีแถบเวลา
+        timer = setTimeout(function () { clockStep(); }, remain + 30);
+      });
+    };
+    if (!first && i === 0 && idx !== 0) refreshConfig().then(go); else go();
+  }
+  window.addEventListener('0roroger-news', function (e) {
+    var d = (e && e.detail) || {};
+    if (typeof d === 'string') { try { d = JSON.parse(d); } catch (x) { d = {}; } }
+    if (d.reset) { ov = null; setGone(false); next(); return; }
+    ov = { epoch: +d.epoch || Date.now(), hold: d.hold == null ? null : +d.hold, off: !!d.off };
+    clockStep(true);
+  });
+
   apply(window.NEWS_CONFIG);
-  Promise.resolve(document.fonts && document.fonts.ready).then(function () { next(); });
+  Promise.resolve(document.fonts && document.fonts.ready).then(function () { if (!ov) next(); });
 })();

@@ -56,3 +56,7 @@ body { font-family: 'Kanit', sans-serif; }
 .tag.pop  { animation: tagPop .45s cubic-bezier(.2,.9,.3,1.6) both; }
 @keyframes tagIn  { 0% { opacity: 0; transform: rotate(3deg) translateY(-10px) scale(.6); } 100% { opacity: 1; transform: rotate(3deg); } }
 @keyframes tagPop { 0% { opacity: 1; transform: rotate(3deg) scale(1); } 40% { opacity: 1; transform: rotate(-2deg) scale(1.18); } 100% { opacity: 1; transform: rotate(3deg) scale(1); } }
+
+/* ซ่อนป้ายจาก Stream Deck (กดค้าง Knob 3) */
+.stage.gone > .panel, .stage.gone > .icon, .stage.gone > .tag { animation: sdOut .5s cubic-bezier(.4,0,.6,1) both !important; }
+@keyframes sdOut { from { opacity: 1; } to { opacity: 0; transform: translateY(-14px) scale(.94); } }
